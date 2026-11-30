@@ -97,7 +97,7 @@ export function parseBuilds(buildsDir: string, baseURL: string): BuildVersion[] 
       const releaseDate = ipaStats.mtime.toISOString().split('T')[0];
 
       // Construct download URL using pre-generated versioned IPA
-      const downloadURL = `${baseURL}/builds-versioned/${versionDir}/${platformDir}/${ipaFile}`;
+      const downloadURL = `${baseURL}/builds-versioned/${versionDir}/${platformDir}/${encodeURIComponent(ipaFile)}`;
 
       // Create version description
       let description = `iCube ${ipaInfo.version}`;
