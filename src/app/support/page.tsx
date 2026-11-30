@@ -158,9 +158,14 @@ export default function Support() {
               <div className="flex items-start space-x-3">
                 <div className="text-green-500 text-xl">✓</div>
                 <div>
-                  <h4 className="font-semibold text-gray-900 dark:text-white">Update to latest version</h4>
+                  <h4 className="font-semibold text-gray-900 dark:text-white">Save your progress before updating</h4>
                   <p className="text-gray-600 dark:text-gray-300">
-                    Make sure you&apos;re running the latest available build of iCube.
+                    Save in the game itself before installing an iCube update. An update can change which
+                    save states iCube can load. See the{' '}
+                    <Link href="/help/save-state-compatibility/" className="text-blue-600 dark:text-blue-400 hover:underline">
+                      save state compatibility guide
+                    </Link>{' '}
+                    if a state shows as incompatible.
                   </p>
                 </div>
               </div>
