@@ -68,7 +68,7 @@ export function parseBuilds(buildsDir: string, baseURL: string): BuildVersion[] 
       const platformMatch = platformDir.match(/^(iOS|tvOS)(?:-Beta(\d+))?$/i);
       if (!platformMatch) continue;
 
-      const platform = platformMatch[1] as 'iOS' | 'tvOS';
+      const platform = platformMatch[1].toLowerCase() === 'ios' ? 'iOS' : 'tvOS';
       const isBeta = !!platformMatch[2];
       const betaNumber = platformMatch[2] ? parseInt(platformMatch[2]) : undefined;
 
