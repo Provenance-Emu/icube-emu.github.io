@@ -19,7 +19,15 @@ export default function GuideIndex() {
       <section className="mt-8 rounded-2xl border p-5 sm:p-7 border-indigo-950/15 dark:border-white/10 bg-white/65 dark:bg-white/[.035]" aria-labelledby="first-import">
         <h2 id="first-import" className="text-xl font-bold text-slate-950 dark:text-white">Import your first game</h2>
         <ol className="mt-5 grid list-decimal gap-4 pl-5 leading-relaxed sm:grid-cols-3 sm:gap-8 text-slate-700 dark:text-gray-300">
-            <li><strong className="text-slate-950 dark:text-white">Prepare your disc image</strong><p className="mt-1">Dump a disc you own. GameCube supports ISO, GCM, and RVZ. Wii supports ISO and WBFS.</p></li>
+            <li>
+              <strong className="text-slate-950 dark:text-white">Prepare your disc image</strong>
+              <p className="mt-1">
+                <Link href="/guide/dumping-discs/" className="font-semibold underline underline-offset-4 text-indigo-700 dark:text-indigo-300">
+                  Dump a disc you own
+                </Link>
+                . Both systems support ISO and RVZ. GameCube also supports GCM, and Wii supports WBFS.
+              </p>
+            </li>
             <li><strong className="text-slate-950 dark:text-white">Import into iCube</strong><p className="mt-1">Use the Files app or import over Wi-Fi.</p></li>
             <li><strong className="text-slate-950 dark:text-white">Start playing</strong><p className="mt-1">Open a game from your library. The GameCube BIOS is only needed for the GameCube Main Menu.</p></li>
         </ol>
