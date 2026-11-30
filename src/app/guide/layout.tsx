@@ -17,6 +17,12 @@ export default function GuideLayout({ children }: { children: React.ReactNode })
         <div className="max-w-6xl mx-auto grid gap-8 lg:grid-cols-[240px_1fr]">
           {/* Sub-nav */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
+            <a
+              href="#guide-content"
+              className="sr-only focus:not-sr-only focus:block focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-blue-700 dark:focus:bg-gray-800 dark:focus:text-blue-300"
+            >
+              Skip to guide content
+            </a>
             <nav
               aria-label="Guide navigation"
               className="flex flex-wrap gap-2 rounded-lg bg-white p-3 shadow-lg dark:bg-gray-800 lg:flex-col lg:gap-1"
@@ -43,7 +49,7 @@ export default function GuideLayout({ children }: { children: React.ReactNode })
 
           {/* Content */}
           <div className="min-w-0">
-            <article>{children}</article>
+            <article id="guide-content" tabIndex={-1}>{children}</article>
 
             {(prev || next) && (
               <div className="mt-10 flex items-center justify-between gap-4 border-t border-gray-200 pt-6 dark:border-gray-700">
