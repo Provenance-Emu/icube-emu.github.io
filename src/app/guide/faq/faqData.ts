@@ -19,7 +19,7 @@ export const faqItems: FaqItem[] = [
   },
   {
     q: 'What devices are compatible?',
-    a: "iCube requires iOS/iPadOS 16.0 or later for iPhone and iPad, and tvOS 17.0 or later for Apple TV. For optimal JIT-less performance, we recommend newer devices like iPhone 16 or later, iPad (7th generation) or later, and Apple TV 4K (4th generation).",
+    a: "iCube requires iOS 17.0 or later on iPhone, iPadOS 17.0 or later on iPad, and tvOS 17.0 or later on Apple TV. Game performance varies by device and title.",
   },
   {
     q: 'Can I save my game progress?',

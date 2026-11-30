@@ -82,10 +82,8 @@ export default function About() {
             </h2>
             <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <ul className="text-gray-600 dark:text-gray-300 space-y-1">
-                <li><strong>iOS:</strong> iOS 16.0 or later</li>
+                <li><strong>iPhone and iPad:</strong> iOS or iPadOS 17.0 or later</li>
                 <li><strong>tvOS:</strong> tvOS 17.0 or later</li>
-                <li><strong>Device:</strong> iPhone 12 or newer, iPad (6th generation) or newer, Apple TV 4K with JIT support</li>
-                <li><strong>Recommendation:</strong> iPhone 16 or newer, iPad (7th generation) or newer, Apple TV 4K (4th generation) without JIT support</li>
                 <li><strong>Storage:</strong> Varies by game size</li>
               </ul>
             </div>

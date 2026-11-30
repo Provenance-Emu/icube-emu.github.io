@@ -102,7 +102,7 @@ const jsonLd = {
   name: "iCube",
   applicationCategory: "GameApplication",
   applicationSubCategory: "Emulator",
-  operatingSystem: "iOS 16+, tvOS 16+",
+  operatingSystem: "iOS 17+, iPadOS 17+, tvOS 17+",
   description:
     "A GameCube and Wii emulator for iOS and tvOS based on Dolphin. Play classic Nintendo games on your iPhone, iPad, and Apple TV.",
   url: "https://icube-emu.com",
