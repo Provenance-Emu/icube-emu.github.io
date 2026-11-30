@@ -3,6 +3,9 @@ import path from 'path';
 import { readIpaInfo } from '@/lib/ipaInfo';
 import { screenshots } from '@/data/screenshots';
 
+// Current iCube deployment target, used only when the IPA omits MinimumOSVersion.
+const DEFAULT_MIN_OS_VERSION = '17.0';
+
 export interface BuildVersion {
   version: string;
   buildVersion: string;
@@ -110,11 +113,7 @@ export function parseBuilds(buildsDir: string, baseURL: string): BuildVersion[] 
         localizedDescription: description,
         downloadURL,
         size: ipaStats.size,
-        // The bundle's real MinimumOSVersion, not a per-platform guess. AltStore
-        // hides versions whose minimum the device cannot meet, so claiming 15.0
-        // for a bundle that needs 17.0 offers iOS 15/16 users a build that will
-        // not launch.
-        minOSVersion: ipaInfo.minOSVersion ?? (platform === 'tvOS' ? '16.0' : '15.0'),
+        minOSVersion: ipaInfo.minOSVersion ?? DEFAULT_MIN_OS_VERSION,
         platform,
         isBeta,
         betaNumber,
@@ -246,7 +245,7 @@ function alphaVersion(buildsDir: string): BuildVersion | null {
       'Rolling CI alpha from GitHub Releases. Unsigned; replaced on every successful default-branch or develop build.',
     downloadURL: alphaDownloadURL(buildsDir),
     size: stats.size,
-    minOSVersion: info.minOSVersion ?? '17.0',
+    minOSVersion: info.minOSVersion ?? DEFAULT_MIN_OS_VERSION,
     platform: 'iOS',
     isBeta: true,
   };
