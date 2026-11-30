@@ -6,6 +6,10 @@ export const faqItems: FaqItem[] = [
     a: "You'll need to provide your own GameCube (ISO) and Wii (WBFS/ISO) game files. These can be imported through the built-in Wi-Fi web server, iTunes file sharing, cloud storage, or other file management apps. Make sure you own the original games before using ROM files.",
   },
   {
+    q: 'Why did my games disappear from Top Shelf on Apple TV?',
+    a: 'Open iCube and check the library first. Top Shelf shows games from the current library. Apple TV stores locally imported games in a cache that tvOS can clear when it needs space. If the games are missing from the library too, import them again from your original copies. Keep those copies on another device so you can restore them.',
+  },
+  {
     q: 'How do I install iCube (sideloaded)?',
     a: 'iCube is distributed via sideloading for iOS/iPadOS and tvOS. We recommend using SideStore to install the app on your iOS/iPadOS device. To install on your tvOS device, use Sideloadly. To enable JIT on iOS/iPadOS, we recommend using StikDebug \u2014 see the JIT & Performance guide. JIT is only available on the sideloaded builds, never on TestFlight or the App Store.',
   },

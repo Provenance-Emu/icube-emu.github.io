@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { breadcrumbJsonLd } from '../guideNav';
 
 export const metadata: Metadata = {
   title: 'Importing Games',
   description:
-    'How to import GameCube and Wii games into iCube over Wi-Fi using the built-in web server. Drag and drop ISO/WBFS files from your computer, or use the WebDAV URL in Finder.',
+    'How to import GameCube and Wii games into iCube over Wi-Fi using the built-in web server. Upload RVZ, ISO, or WBFS files from your computer, or use the WebDAV URL in Finder.',
   alternates: { canonical: 'https://icube-emu.com/guide/importing/' },
 };
 
@@ -57,8 +58,12 @@ export default function ImportingGuide() {
             address with your device&apos;s local IP).
           </li>
           <li>
-            Drag and drop your GameCube (ISO) or Wii (WBFS/ISO) files onto the page to
-            upload them.
+            Drag your game files onto the upload page. RVZ, ISO, and WBFS files can be
+            uploaded directly. For other file types, check the{' '}
+            <Link href="/guide/formats/" className="text-blue-600 dark:text-blue-400 hover:underline">
+              supported formats
+            </Link>
+            .
           </li>
           <li>
             When the upload finishes, the games are imported and appear in your iCube
