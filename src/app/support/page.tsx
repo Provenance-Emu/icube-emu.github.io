@@ -70,6 +70,15 @@ export default function Support() {
                 </p>
               </Link>
 
+              <Link href="/guide/jit/" className="block p-6 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+                <h3 className="text-lg font-semibold text-blue-600 dark:text-blue-400 mb-2">
+                  JIT &amp; Performance →
+                </h3>
+                <p className="text-gray-600 dark:text-gray-300">
+                  See which builds support JIT and how to enable it on a compatible device.
+                </p>
+              </Link>
+
               <Link href="/controllers/" className="block p-6 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
                 <h3 className="text-lg font-semibold text-blue-600 dark:text-blue-400 mb-2">
                   Controllers →
