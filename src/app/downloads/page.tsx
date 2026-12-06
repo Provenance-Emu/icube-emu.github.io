@@ -173,7 +173,11 @@ export default function DownloadsPage() {
               <span>📱</span> iOS Builds
             </h2>
             {iosVersions.length === 0 ? (
-              <p className="text-gray-600 dark:text-gray-400">No iOS builds available yet.</p>
+              <p className="text-gray-600 dark:text-gray-400">
+                The older iOS betas are no longer offered. Get the current build from the sideload source above, or download the{' '}
+                <a href="https://github.com/Provenance-Emu/iCube/releases/tag/alpha" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">latest alpha IPA</a>{' '}
+                from GitHub Releases.
+              </p>
             ) : (
               <div className="space-y-4">
                 {iosVersions.map((version, idx) => (
