@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy - iCube",
+  title: "Privacy Policy",
   description:
     "How iCube handles optional Sentry diagnostics, local files, iCloud, network transfers and third-party services.",
   alternates: { canonical: 'https://icube-emu.com/privacy/' },

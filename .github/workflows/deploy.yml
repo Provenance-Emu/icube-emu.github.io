@@ -71,7 +71,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Full history: sitemap.ts derives <lastmod> from `git log -1 -- <file>`;
+          # Full history: scripts/generate-seo.mjs derives sitemap <lastmod> from `git log -1 -- <file>`;
           # a shallow clone stamps every route with the checkout commit's date.
           fetch-depth: 0
 
