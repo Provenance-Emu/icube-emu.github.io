@@ -31,8 +31,8 @@ const SITE = {
     ['compare', 'Comparisons'],
     ['blog', 'Blog'],
   ],
-  // Higher priority for the pages people search for.
-  priority: { '/': 1.0, '/downloads/': 0.9, '/features/': 0.8, '/guide/': 0.8, '/app-store/': 0.8 },
+  // Higher priority for the pages people search for, lower for legal pages.
+  priority: { '/': 1.0, '/downloads/': 0.9, '/features/': 0.8, '/guide/': 0.8, '/app-store/': 0.8 , '/privacy/': 0.2, '/licenses/': 0.2, '/links/': 0.4 },
 }
 
 const outDir = process.argv[2] || 'out'
