@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BLOG_POSTS, formatPostDate, SITE_URL } from '@/data/blog';
+import { SHARE_IMAGE } from '@/components/blog/BlogArticle';
+
+const DESCRIPTION = 'Development updates on iCube, the GameCube and Wii emulator for iPhone, iPad and Apple TV.';
 
 export const metadata: Metadata = {
   title: 'Blog',
-  description: 'Development updates on iCube, the GameCube and Wii emulator for iPhone, iPad and Apple TV.',
+  description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/blog/` },
+  openGraph: { url: `${SITE_URL}/blog/`, title: 'iCube blog', description: DESCRIPTION, images: [SHARE_IMAGE] },
+  twitter: { card: 'summary_large_image', title: 'iCube blog', description: DESCRIPTION, images: [SHARE_IMAGE.url] },
 };
 
 export default function BlogIndex() {

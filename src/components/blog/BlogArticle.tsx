@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { postBySlug, postUrl, formatPostDate, SITE_URL } from '@/data/blog';
 
+/** Social preview image; nested openGraph/twitter objects replace the root ones, images included. */
+export const SHARE_IMAGE = { url: '/icon-1024.png', width: 1024, height: 1024, alt: 'iCube' };
+
 /** Page metadata for a post, from its entry in src/data/blog.ts. */
 export function blogPostMetadata(slug: string): Metadata {
   const post = postBySlug(slug);
@@ -17,8 +20,14 @@ export function blogPostMetadata(slug: string): Metadata {
       description: post.description,
       publishedTime: post.date,
       authors: [post.author],
+      images: [SHARE_IMAGE],
     },
-    twitter: { card: 'summary_large_image', title: post.title, description: post.description },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.description,
+      images: [SHARE_IMAGE.url],
+    },
   };
 }
 
