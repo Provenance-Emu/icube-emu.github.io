@@ -79,6 +79,7 @@ function textOf(html) {
         return '\n' + body.replace(/<li[^>]*>/gi, () => `\n${++n}. `) + '\n'
       })
       .replace(/<li[^>]*>/gi, '\n- ')
+      .replace(/<\/(td|th)>/gi, ' | ')
       .replace(/<\/(p|h[1-6]|li|div|section|tr|br)>/gi, '\n')
       .replace(/<[^>]+>/g, ' ')
   ).replace(/[ \t]+/g, ' ').replace(/^ | $/gm, '').replace(/\n{3,}/g, '\n\n').trim()
