@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { execSync } from 'child_process'
+import { BLOG_POSTS } from '@/data/blog'
 
 export const dynamic = 'force-static'
 
@@ -27,6 +28,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/sources/', file: 'src/app/sources/page.tsx', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/features/', file: 'src/app/features/page.tsx', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/about/', file: 'src/app/about/page.tsx', changeFrequency: 'monthly', priority: 0.7 },
+    { path: '/blog/', file: 'src/data/blog.ts', changeFrequency: 'weekly', priority: 0.7 },
+    ...BLOG_POSTS.map((p) => ({ path: `/blog/${p.slug}/`, file: `src/app/blog/${p.slug}/page.tsx`, changeFrequency: 'monthly' as const, priority: 0.6 })),
     { path: '/support/', file: 'src/app/support/page.tsx', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/guide/', file: 'src/app/guide/page.tsx', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/guide/importing/', file: 'src/app/guide/importing/page.tsx', changeFrequency: 'monthly', priority: 0.6 },

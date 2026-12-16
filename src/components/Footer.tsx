@@ -35,6 +35,7 @@ export default function Footer() {
               <FooterLink href="/sources/">Sources</FooterLink>
               <FooterLink href="/testflight/">TestFlight Beta</FooterLink>
               <FooterLink href="/features/">Features</FooterLink>
+              <FooterLink href="/blog/">Blog</FooterLink>
               <FooterLink href="/about/">About</FooterLink>
             </div>
           </div>
