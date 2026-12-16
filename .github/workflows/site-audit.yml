@@ -296,7 +296,7 @@ jobs:
           OBS="${{ steps.observatory.outputs.grade }}"
           SSL="${{ steps.ssl.outputs.grade }}"
           obs_icon() { [[ "$1" == "A+" || "$1" == "A" || "$1" == "B" ]] && echo "✅" || echo "❌"; }
-          ssl_icon() { [[ "$1" == "A+" || "$1" == "A" ]] && echo "✅" || [[ "$1" == "B" ]] && echo "⚠️" || echo "❌"; }
+          ssl_icon() { case "$1" in "A+"|A) echo "✅" ;; B) echo "⚠️" ;; *) echo "❌" ;; esac; }
           echo "## 🔒 Security Scan" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Check | Result | Status |" >> $GITHUB_STEP_SUMMARY
@@ -478,13 +478,19 @@ jobs:
               },
               {
                 labels: ['audit', 'security'],
-                title:  '[Fix] SSL/TLS grade below A',
-                failing: !['A+', 'A', 'N/A'].includes(str('SSL_GRADE')),
+                title:  '[Fix] SSL/TLS grade below B',
+                // GitHub Pages terminates TLS on GitHub's CDN: protocols, ciphers and
+                // HSTS are not configurable from this repo. SSL Labs grades the first
+                // CDN endpoint it scans, which moves between A and B from run to run
+                // (issues 44-82 all opened on B and auto-closed on A with no change
+                // here). Only alert below B, which would mean a real certificate or
+                // chain problem.
+                failing: !['A+', 'A', 'B', 'N/A'].includes(str('SSL_GRADE')),
                 body: [
-                  '## SSL/TLS Grade Below A',
+                  '## SSL/TLS Grade Below B',
                   `Current SSL Labs grade: **${str('SSL_GRADE')}**`,
                   '[View the full SSL Labs report](https://www.ssllabs.com/ssltest/analyze.html?d=icube-emu.com)',
-                  '**Common fixes:**\n- Disable TLS 1.0 / 1.1\n- Add an HSTS header (`Strict-Transport-Security`)\n- Resolve certificate chain issues',
+                  '> **⚠️ GitHub Pages limitation:** TLS versions, ciphers and HSTS are set by GitHub, not this repo. A or B is expected. Below B, check the certificate and its chain (Settings → Pages → custom domain, Enforce HTTPS).',
                   `_Auto-opened by [Site Audit](${runUrl})_`,
                 ].join('\n\n'),
               },
