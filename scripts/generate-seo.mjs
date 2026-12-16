@@ -60,7 +60,19 @@ const attr = (html, re) => (html.match(re)?.[1] ?? '').trim()
 function textOf(html) {
   const main = html.match(/<main[\s\S]*?<\/main>/i)?.[0] ?? html
   return decode(
-    main.replace(/<(script|style|svg|noscript|nav|aside)[\s\S]*?<\/\1>/gi, ' ')
+    main.replace(/<(script|style|svg|noscript|nav|aside|video|button)[\s\S]*?<\/\1>/gi, ' ')
+      // Keep what Markdown readers need: code, link targets and list order.
+      .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, c) => ' `' + c.replace(/<[^>]+>/g, '') + '` ')
+      .replace(/<a\s[^>]*?href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, inner) => {
+        const label = inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+        if (!label || href.startsWith('#')) return label
+        return ` [${label}](${new URL(decode(href), SITE.base + '/').href}) `
+      })
+      .replace(/<ol[^>]*>([\s\S]*?)<\/ol>/gi, (_, body) => {
+        let n = 0
+        return '\n' + body.replace(/<li[^>]*>/gi, () => `\n${++n}. `) + '\n'
+      })
+      .replace(/<li[^>]*>/gi, '\n- ')
       .replace(/<\/(p|h[1-6]|li|div|section|tr|br)>/gi, '\n')
       .replace(/<[^>]+>/g, ' ')
   ).replace(/[ \t]+/g, ' ').replace(/^ | $/gm, '').replace(/\n{3,}/g, '\n\n').trim()
