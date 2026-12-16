@@ -1,22 +1,22 @@
 {
-  "last_updated": "2026-12-15T03:14:11Z",
-  "run_url": "https://github.com/Provenance-Emu/icube-emu.github.io/actions/runs/49452476392",
+  "last_updated": "2026-12-16T02:33:44Z",
+  "run_url": "https://github.com/Provenance-Emu/icube-emu.github.io/actions/runs/49702411172",
   "html_check": {
     "passed": true,
     "error_count": 0
   },
   "lighthouse": {
-    "performance": 87,
-    "accessibility": 97,
-    "best_practices": 100,
-    "seo": 100,
-    "report_url": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1797304195036-7157.report.html"
+    "performance": null,
+    "accessibility": null,
+    "best_practices": null,
+    "seo": null,
+    "report_url": ""
   },
   "observatory": {
     "grade": "D",
     "score": 35
   },
   "ssl": {
-    "grade": "N/A"
+    "grade": "B"
   }
 }
