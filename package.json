@@ -9,7 +9,7 @@
     "prebuild": "node scripts/generate-versioned-ipas.js && node scripts/fetch-releases.mjs",
     "build": "next build --turbopack && node scripts/fixup-api-routes.js",
     "postbuild": "node scripts/generate-seo.mjs out",
-    "build:analyze": "ANALYZE=true next build --turbopack",
+    "build:analyze": "ANALYZE=true next build --turbopack && node scripts/generate-seo.mjs out",
     "start": "next start",
     "start:port": "next start --port",
     "lint": "eslint",
