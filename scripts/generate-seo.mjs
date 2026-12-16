@@ -60,7 +60,12 @@ const attr = (html, re) => (html.match(re)?.[1] ?? '').trim()
 function textOf(html) {
   const main = html.match(/<main[\s\S]*?<\/main>/i)?.[0] ?? html
   return decode(
-    main.replace(/<(script|style|svg|noscript|nav|aside|video|button)[\s\S]*?<\/\1>/gi, ' ')
+    main.replace(/<(script|style|svg|noscript|aside|video)[\s\S]*?<\/\1>/gi, ' ')
+      // Site chrome, not content: the guide sidebar and chapter links, and
+      // icon buttons that carry an aria-label (player controls). In-page
+      // navs and accordion questions stay.
+      .replace(/<nav[^>]*aria-label="Guide[^"]*"[\s\S]*?<\/nav>/gi, ' ')
+      .replace(/<button[^>]*aria-label=[\s\S]*?<\/button>/gi, ' ')
       // Keep what Markdown readers need: code, link targets and list order.
       .replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (_, c) => '\n```\n' + c.replace(/<[^>]+>/g, '') + '\n```\n')
       .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, c) => ' `' + c.replace(/<[^>]+>/g, '') + '` ')
