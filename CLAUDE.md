@@ -57,6 +57,10 @@ Platform names: `iOS`, `tvOS`, `iOS-BetaN`, `tvOS-BetaN` (where N is the beta nu
 
 GitHub Actions (`.github/workflows/deploy.yml`) builds and deploys to GitHub Pages on push to `main`. The workflow runs the versioned IPA script, builds, then deploys via `actions/deploy-pages`.
 
+### SEO files
+
+`src/app/robots.ts` generates `/robots.txt`. `/sitemap.xml`, `/llms.txt` and `/llms-full.txt` are written into `out/` after the build by `scripts/generate-seo.mjs` (the `postbuild` script): it lists every built page, so a new page needs no manifest edit, and it leaves out pages whose metadata sets `robots: { index: false }`, pages canonical to another URL, and HTML with no meta description. Give each page a real `title` and `description`; they become its llms.txt entry.
+
 ## Key Documentation
 
 - `IMPLEMENTATION_NOTES.md` — AltStore/SideStore feed implementation details
