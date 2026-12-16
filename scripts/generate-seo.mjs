@@ -62,6 +62,7 @@ function textOf(html) {
   return decode(
     main.replace(/<(script|style|svg|noscript|nav|aside|video|button)[\s\S]*?<\/\1>/gi, ' ')
       // Keep what Markdown readers need: code, link targets and list order.
+      .replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (_, c) => '\n```\n' + c.replace(/<[^>]+>/g, '') + '\n```\n')
       .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, c) => ' `' + c.replace(/<[^>]+>/g, '') + '` ')
       .replace(/<a\s[^>]*?href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, inner) => {
         const label = inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
@@ -79,7 +80,16 @@ function textOf(html) {
 }
 
 function lastmod(route) {
-  const src = join('src', 'app', ...route.split('/').filter(Boolean), 'page.tsx')
+  // A page built from a dynamic segment (blog/[slug]) has no folder of its
+  // own: walk the route, taking the literal folder or else the [param] one.
+  let dir = join('src', 'app')
+  for (const seg of route.split('/').filter(Boolean)) {
+    if (existsSync(join(dir, seg))) { dir = join(dir, seg); continue }
+    const param = existsSync(dir) && readdirSync(dir).find((n) => /^\[[^.].*\]$/.test(n))
+    if (!param) return null
+    dir = join(dir, param)
+  }
+  const src = join(dir, 'page.tsx')
   if (!existsSync(src)) return null
   try {
     return execFileSync('git', ['log', '-1', '--format=%cI', '--', src], { encoding: 'utf8' }).trim() || null
