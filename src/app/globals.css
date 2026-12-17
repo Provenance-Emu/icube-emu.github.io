@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
+/* One dark surface (redesign plan, Dec 2026): `dark:` utilities follow the
+   .dark class on <html> instead of the OS setting, so every page is dark. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0912;
+  --foreground: #ededed;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -10,13 +15,6 @@
   --color-foreground: var(--foreground);
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
   --font-mono: 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
@@ -35,9 +33,8 @@ body {
 .changelog ul { list-style: disc; }
 .changelog ol { list-style: decimal; }
 .changelog li { margin: 0.2em 0; }
-.changelog a { color: #2563eb; text-decoration: underline; }
+.changelog a { color: #a99cff; text-decoration: underline; }
 .changelog code { font-family: var(--font-mono); font-size: 0.85em; background: rgba(127, 127, 127, 0.18); padding: 0.1em 0.35em; border-radius: 4px; }
 .changelog pre { overflow-x: auto; background: rgba(127, 127, 127, 0.14); padding: 0.75rem; border-radius: 8px; }
 .changelog pre code { background: none; padding: 0; }
 .changelog > :first-child { margin-top: 0; }
-@media (prefers-color-scheme: dark) { .changelog a { color: #60a5fa; } }
