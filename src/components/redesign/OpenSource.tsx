@@ -43,7 +43,9 @@ export default function OpenSource({ brand, feed }: { brand: 'fly' | 'cube'; fee
                 <img src={event.avatar} alt="" width={28} height={28} loading="lazy" decoding="async" />
                 <span className={styles.eventText}>
                   <a href={`https://github.com/${event.actor}`}>{event.actor}</a> {event.summary}{' '}
-                  <a href={event.url}>{event.repo}</a>
+                  {/* Activity changes every build, and GitHub adds comment anchors client-side,
+                      so the link checker skips these. */}
+                  <a href={event.url} data-proofer-ignore>{event.repo}</a>
                 </span>
                 <time className={styles.eventTime} dateTime={event.at}>{now ? ago(event.at, now) : ''}</time>
               </li>
