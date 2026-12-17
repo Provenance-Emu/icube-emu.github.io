@@ -1,0 +1,11 @@
+{
+  "org": "Provenance-Emu",
+  "eventRepos": ["iCube", "Provenance", "SkinKit", "GamepadKit", "PVSystems", "icube-emu.github.io", "icube-wiki"],
+  "repos": [
+    { "name": "Provenance-Emu/iCube", "description": "The iCube app: Dolphin-based GameCube and Wii emulation for iPhone, iPad and Apple TV." },
+    { "name": "Provenance-Emu/Provenance", "description": "The multi-system emulator frontend in the same family as iCube." },
+    { "name": "Provenance-Emu/SkinKit", "description": "Controller skins: layouts, artwork and the touch engine." },
+    { "name": "Provenance-Emu/GamepadKit", "description": "MFi, Xbox, PlayStation and Switch controller support." },
+    { "name": "Provenance-Emu/PVSystems", "description": "System definitions, BIOS lists and core metadata." }
+  ]
+}

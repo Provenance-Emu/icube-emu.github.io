@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import RevealObserver from "@/components/redesign/RevealObserver";
+import "@/components/redesign/reveal.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://icube-emu.com"),
@@ -132,7 +134,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CSP} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -147,6 +149,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <RevealObserver />
       </body>
     </html>
   );
