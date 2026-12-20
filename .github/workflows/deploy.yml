@@ -129,6 +129,9 @@ jobs:
           echo "${{ github.sha }}" > ./out/build-sha.txt
           echo "${ALPHA_STAMP:-unknown}" > ./out/alpha-stamp.txt
 
+      - name: Externalize and validate homepage scripts
+        run: node scripts/externalize-home.mjs out
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
