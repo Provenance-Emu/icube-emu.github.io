@@ -80,16 +80,16 @@ export const metadata: Metadata = {
 // HSTS and X-Frame-Options still require HTTP headers and must be set at the CDN layer
 // (e.g. Cloudflare). See: https://observatory.mozilla.org/analyze/icube-emu.com
 //
-// 'unsafe-inline' is required for script-src because Next.js App Router embeds inline
-// <script> tags for React Server Component hydration (self.__next_f.push). Without it,
-// the CSP blocks hydration and the page renders a blank background.
+// Next emits inline Flight data on static routes. The Pages deploy step
+// externalizes the homepage bootstrap and Flight data before the stricter
+// Cloudflare homepage script policy applies. Other routes still need inline.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' https://static.cloudflareinsights.com 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https: blob:",
   "frame-src 'none'",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "font-src 'self'",
   "object-src 'none'",
   "worker-src 'none'",
