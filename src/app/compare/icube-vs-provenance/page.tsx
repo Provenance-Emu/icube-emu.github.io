@@ -12,7 +12,7 @@ const rows: [string, string, string][] = [
   ['Focus', 'GameCube and Wii only', 'Multi-system library (38+ systems, including a GameCube core)'],
   ['Platforms', 'iOS, iPadOS, tvOS', 'iOS, iPadOS, tvOS'],
   ['Distribution', 'Sideload (SideStore / Sideloadly)', 'App Store, or sideload'],
-  ['Price', 'Free, open source', 'Free (App Store or sideload); Plus is an optional paid tier'],
+  ['Price', 'Free, open source. Optional Plus Lifetime costs $119.99 once in the U.S. App Store.', 'Free (App Store or sideload); Plus is an optional paid tier'],
   ['iCloud sync', 'Not documented', 'Yes, via Provenance Plus (save states and library sync)'],
   ['Emulation core', 'Dolphin fork, tuned specifically for GameCube/Wii on iOS/tvOS', 'Dolphin core for GameCube (Provenance also bundles cores for many other systems)'],
   ['GameCube formats', 'ISO/GCM, GCZ, RVZ, WIA, WBFS, CISO, NKit', '.iso, .gcm, .gcz, .rvz, .wbfs, .ciso'],

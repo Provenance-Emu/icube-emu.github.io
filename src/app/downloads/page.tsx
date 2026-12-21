@@ -105,7 +105,7 @@ export default function DownloadsPage() {
               <Link href="/sources/" className="text-blue-600 dark:text-blue-400 hover:underline">See all sideload sources.</Link>
             </p>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-              Sideloaded and self-built copies include every Plus feature at no cost. Plus purchases apply to the App Store build.
+              Sideloaded and self-built copies include every Plus feature at no cost. The App Store build offers optional iCube Plus Lifetime for a one-time payment of $119.99 in the U.S.
             </p>
           </div>
 

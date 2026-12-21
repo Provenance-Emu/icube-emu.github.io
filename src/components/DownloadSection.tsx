@@ -77,7 +77,7 @@ const DownloadSection: React.FC<DownloadSectionProps> = ({
           />
         </div>
         <p className="text-sm text-gray-500 dark:text-gray-500 mb-6">
-          Sideloaded and self-built copies include every Plus feature at no cost. Plus purchases apply to the App Store build.
+          Sideloaded and self-built copies include every Plus feature at no cost. The App Store build offers optional iCube Plus Lifetime for a one-time payment of $119.99 in the U.S.
         </p>
         <div className="flex justify-center mb-6">
           <a

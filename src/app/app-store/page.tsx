@@ -22,6 +22,9 @@ export default function AppStoreGuide() {
             <li>Choose a game in the library to play. Touch controls are available on iPhone and iPad; a compatible game controller is recommended.</li>
             <li>Use the pause menu for save states and settings. Keep using the game&apos;s own save feature for long-term progress.</li>
           </ul>
+          <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">iCube Plus Lifetime</h2>
+          <p>Importing games, playing and manual library sharing are free. Automatic Game Copying between paired devices is included with iCube Plus Lifetime. This optional one-time purchase costs $119.99 in the U.S. App Store. Prices vary by region.</p>
+          <p>Open Settings → About and select your membership status under Provenance Plus to see your local price or restore a purchase.</p>
           <p>Crash and performance diagnostics use Sentry and can be turned off in Settings → Privacy → Share Crash Reports.</p>
           <nav aria-label="App Store help" className="flex flex-wrap gap-4 text-blue-600 dark:text-blue-400">
             <Link href="/guide/importing/" className="hover:underline">Importing games</Link>

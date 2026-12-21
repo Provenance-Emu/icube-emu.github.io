@@ -17,7 +17,7 @@ const rows: [string, string, string][] = [
   ['Netplay', 'Not documented', 'Built-in netplay for online/LAN multiplayer'],
   ['Save states & memory cards', 'Save states plus virtual memory card emulation', 'Save states plus virtual and raw memory card support'],
   ['Configuration depth', 'Streamlined settings tuned for mobile/tvOS use', 'Extensive per-game graphics, audio, and core configuration'],
-  ['Price', 'Free, open source', 'Free, open source'],
+  ['Price', 'Free, open source. Optional Plus Lifetime costs $119.99 once in the U.S. App Store.', 'Free, open source'],
   ['Foundation', 'Built on a Dolphin fork', 'The original Dolphin project'],
 ];
 

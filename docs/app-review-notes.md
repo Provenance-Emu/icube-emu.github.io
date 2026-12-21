@@ -16,7 +16,7 @@ iCube is an open-source GameCube and Wii emulator for iPhone, iPad and Apple TV,
 
 The App Store build uses interpreter emulation, not the JIT recompiler. No jailbreak, debugger or JIT setup is required. The developer debug server is disabled in the App Store configuration. Performance varies by device and game.
 
-iCube does not require its own account or a demo login. Optional RetroAchievements sign-in connects directly to that service. Plus is not part of version 1.0; the existing Plus Lifetime product is an unfinished draft and is not being submitted with this version.
+iCube does not require its own account or a demo login. Optional RetroAchievements sign-in connects directly to that service. iCube Plus Lifetime is an optional one-time purchase ($119.99 in the U.S.) that enables Automatic Game Copying between paired devices. Manual sharing remains free. In Settings > About, select the membership status under Provenance Plus to buy or restore Lifetime.
 
 IMPORTING AND PLAYING
 On iPhone or iPad, save a compatible game or homebrew file in Files. Choose Import Game in the library, select the file, then choose the imported title to play.

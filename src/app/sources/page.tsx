@@ -48,7 +48,7 @@ export default function SourcesPage() {
             Add any of these sources to AltStore or SideStore to install and auto-update iCube, or any other Provenance app.
           </p>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-8 text-center max-w-2xl mx-auto">
-            Sideloaded and self-built copies include every Plus feature at no cost. Plus purchases apply to the App Store build.
+            Sideloaded and self-built copies include every Plus feature at no cost. The App Store build offers optional iCube Plus Lifetime for a one-time payment of $119.99 in the U.S.
           </p>
 
           {/*
