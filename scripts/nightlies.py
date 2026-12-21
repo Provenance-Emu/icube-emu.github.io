@@ -51,7 +51,7 @@ def entry(asset):
 
 
 def select(releases):
-    builds = {}
+    rolling, snapshots = {}, {}
     for release in releases:
         if release["draft"]:
             continue
@@ -64,20 +64,28 @@ def select(releases):
             date = asset["updated_at"]
             if tag == "alpha" and numbered:
                 number = numbered[1]
+                source = rolling
             elif snapshot and asset["name"] == "Non-Jailbroken.ipa":
                 number = snapshot[1]
+                source = snapshots
                 original = re.search(r"Original build: ([0-9-]{10}T[0-9:]{8}Z)", release["body"] or "")
                 if original:
                     date = original[1]
             else:
                 continue
-            if number in builds:
-                if builds[number]["digest"] != asset["digest"]:
-                    raise ValueError(f"Conflicting IPA checksums for #{number}")
-                if snapshot:
-                    continue  # Keep the existing feed URL while retained on alpha.
-            builds[number] = dict(asset, number=number, updated_at=date)
-    return [builds[n] for n in sorted(builds, key=int, reverse=True)[:100]]
+            source[number] = dict(asset, number=number, updated_at=date)
+
+    # The publisher checks the newest rolling URL before notifying Provenance.
+    # Older builds should survive pruning even in a cached copy of this feed.
+    builds = []
+    for number in sorted(rolling.keys() | snapshots.keys(), key=int, reverse=True)[:100]:
+        current, pinned = rolling.get(number), snapshots.get(number)
+        if current and pinned:
+            if current["digest"] != pinned["digest"]:
+                raise ValueError(f"Conflicting IPA checksums for #{number}")
+            pinned["updated_at"] = current["updated_at"]
+        builds.append((pinned or current) if builds else (current or pinned))
+    return builds
 
 
 if __name__ == "__main__":
