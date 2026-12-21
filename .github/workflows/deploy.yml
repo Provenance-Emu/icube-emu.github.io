@@ -8,21 +8,7 @@ on:
   # reaches the feed without waiting for a site commit.
   repository_dispatch:
     types: [companion-release]
-  # Fallback for when the dispatch above never arrives: iCube's build sends it
-  # with FEED_DISPATCH_TOKEN, a fine-grained PAT that (as of Sept 2026) is not
-  # scoped to this repo, so it fails with HTTP 403 and the site keeps serving a
-  # stale IPA. The `check` job compares the alpha asset's updated_at with the
-  # stamp the last deploy published and redeploys only on change.
-  #
-  # Every 15 minutes, not hourly, because a stale feed is now an INSTALL FAILURE
-  # rather than a cosmetic lag. The feed states the alpha's real CFBundleVersion
-  # (see buildParser.ts), and iCube's build.yml stamps a new one per CI run, so
-  # between an alpha being republished and this job redeploying, the feed names a
-  # build number the IPA behind the rolling URL no longer carries — exactly the
-  # mismatch SideStore refuses to install. This bounds that window at ~15 min
-  # instead of ~60. Fixing FEED_DISPATCH_TOKEN's scope would close it properly;
-  # the `check` job is two HTTP calls and deploys only on a real change, so the
-  # tighter interval costs approximately nothing.
+  # Recover missed dispatches by comparing the newest numbered asset with the deployed stamp.
   schedule:
     - cron: '*/15 * * * *'
 
@@ -87,34 +73,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
       
-      # The feed is generated at build time: prebuild
-      # (scripts/generate-versioned-ipas.js) reads public/builds/ and emits
-      # public/builds-versioned/, which buildParser scans for /api/altstore.
-      #
-      # public/builds/ only holds the hand-added beta IPAs, so the feed advertised
-      # the Aug 2026 betas indefinitely while iCube CI published newer alphas to
-      # GitHub Releases that never reached the site. Fetch the current alpha into
-      # the working tree instead of committing it: builds-versioned/ is already
-      # gitignored as generated output, and committing a 90 MB IPA per build would
-      # grow a 244 MB repo with no LFS for artifacts that are reproducible.
-      #
-      # Directory must be exactly "iOS": buildParser matches
-      # /^(iOS|tvOS)(?:-Beta(\d+))?$/i and silently skips anything else.
-      # iOS only for now — the alpha release carries no tvOS artifact.
-      - name: Fetch latest iCube alpha build
+      - uses: actions/cache@v4
+        with:
+          path: .nightly-cache
+          key: nightly-plists-v1-${{ github.run_id }}
+          restore-keys: nightly-plists-v1-
+
+      - name: Verify and index retained iCube nightlies
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
-          DEST="public/builds/1.0.0/iOS"
-          mkdir -p "$DEST"
-
-          selection=$(bash scripts/latest-alpha-asset.sh)
-          read -r stamp tag asset <<< "$selection"
-          gh release download "$tag" --repo Provenance-Emu/iCube --pattern "$asset" --output "$DEST/iCube.ipa" --clobber
-          test -s "$DEST/iCube.ipa"
-          jq -n --arg tag "$tag" --arg url "https://github.com/Provenance-Emu/iCube/releases/download/$tag/$asset" \
-            '{tag: $tag, downloadURL: $url}' > "$DEST/alpha-source.json"
+          stamp=$(python3 scripts/nightlies.py)
           echo "ALPHA_STAMP=$stamp" >> "$GITHUB_ENV"
 
       - name: Build with Next.js
@@ -123,6 +92,9 @@ jobs:
           NEXT_PUBLIC_BASE_URL: https://icube-emu.com
           # prebuild fetches the release notes; the token avoids the anonymous API rate limit.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check nightly links and store history
+        run: node scripts/check-nightlies.mjs
 
       - name: Write build SHA and alpha stamp
         run: |

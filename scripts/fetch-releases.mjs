@@ -57,7 +57,10 @@ try {
   for (let page = 1; ; page += 1) {
     const batch = await api(`https://api.github.com/repos/${REPO}/releases?per_page=100&page=${page}`, 'application/vnd.github.full+json');
     all.push(...batch.filter((r) => !r.draft));
-    if (batch.length < 100) break;
+    // A long history of nightly tags should not make every deploy scan years of pages.
+    if (batch.length < 100 || (all.some(r => r.tag_name === 'alpha') &&
+        all.filter(r => /^alpha-\d+$/.test(r.tag_name)).length >= SNAPSHOTS_SHOWN + 2 &&
+        all.filter(r => !r.tag_name.startsWith('alpha') && r.assets.some(a => /\.ipa$/i.test(a.name))).length >= OTHERS_SHOWN)) break;
   }
 
   const ipaOf = (r) => r.assets.find((a) => a.name === 'Non-Jailbroken.ipa') ?? r.assets.find((a) => /\.ipa$/i.test(a.name));
@@ -67,7 +70,7 @@ try {
       tag: r.tag_name,
       title: r.name || r.tag_name,
       prerelease: !!r.prerelease,
-      date: (r.published_at || r.created_at || '').slice(0, 10),
+      date: ((r.tag_name === 'alpha' && ipa?.updated_at) || r.published_at || r.created_at || '').slice(0, 10),
       releaseURL: r.html_url,
       downloadURL: ipa?.browser_download_url,
       size: ipa?.size,
@@ -119,7 +122,7 @@ try {
   }
 
   const others = all
-    .filter((r) => r.tag_name !== 'alpha' && !/^alpha-\d+$/.test(r.tag_name))
+    .filter((r) => ipaOf(r) && r.tag_name !== 'alpha' && !/^alpha-\d+$/.test(r.tag_name))
     .sort((a, b) => b.published_at.localeCompare(a.published_at))
     .slice(0, OTHERS_SHOWN);
   for (const r of others) out.push(entry(r, { kind: 'release', changelogHtml: r.body_html || '' }));

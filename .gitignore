@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Claude Code internal files
 .claude/
+
+/.nightly-cache/
+/data/nightlies.json
