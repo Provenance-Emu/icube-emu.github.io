@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import path from 'path';
 import Link from 'next/link';
-import { parseBuilds } from '@/lib/buildParser';
+import { parseBuilds, readNightlies } from '@/lib/buildParser';
 import { readReleases } from '@/lib/releases';
 import ReleaseList from '@/components/ReleaseList';
 
@@ -21,7 +21,7 @@ export default function DownloadsPage() {
   const releases = readReleases();
 
   // Group versions by platform
-  const iosVersions = versions.filter(v => v.platform === 'iOS');
+  const iosVersions = [...readNightlies(), ...versions.filter(v => v.platform === 'iOS')];
   const tvosVersions = versions.filter(v => v.platform === 'tvOS');
 
   const formatFileSize = (bytes: number) => {
@@ -53,7 +53,7 @@ export default function DownloadsPage() {
                 <span aria-hidden="true" className="text-indigo-700 dark:text-indigo-300">↓</span>
               </a>
               <a href="#ios-builds" className="flex min-h-14 items-center justify-between gap-3 border-b px-2 last:border-b-0 border-indigo-950/15 dark:border-white/15 hover:bg-indigo-600/5 dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
-                <span><span className="block font-semibold text-slate-950 dark:text-white">iPhone and iPad</span><span className="block text-sm text-slate-700 dark:text-gray-300">Get an iOS IPA</span></span>
+                <span><span className="block font-semibold text-slate-950 dark:text-white">iPhone and iPad</span><span className="block text-sm text-slate-700 dark:text-gray-300">Latest nightly and previous builds</span></span>
                 <span aria-hidden="true" className="text-indigo-700 dark:text-indigo-300">↓</span>
               </a>
               <a href="#tvos-builds" className="flex min-h-14 items-center justify-between gap-3 border-b px-2 last:border-b-0 border-indigo-950/15 dark:border-white/15 hover:bg-indigo-600/5 dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
@@ -164,13 +164,10 @@ export default function DownloadsPage() {
             </div>
           </div>
 
-          {/* GitHub releases with expandable changelogs */}
-          <ReleaseList releases={releases} />
-
           {/* iOS Downloads */}
           <div id="ios-builds" className="scroll-mt-24 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <span>📱</span> iOS Builds
+              <span>📱</span> iOS nightlies
             </h2>
             {iosVersions.length === 0 ? (
               <p className="text-gray-600 dark:text-gray-400">
@@ -179,7 +176,7 @@ export default function DownloadsPage() {
                 from GitHub Releases.
               </p>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-4 max-h-[36rem] overflow-y-auto p-1">
                 {iosVersions.map((version, idx) => (
                   <div
                     key={idx}
@@ -191,7 +188,7 @@ export default function DownloadsPage() {
                           {version.version}
                           {version.isBeta && (
                             <span className="ml-2 text-sm bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-2 py-1 rounded">
-                              Beta {version.betaNumber}
+                              {version.betaNumber ? `Beta ${version.betaNumber}` : idx === 0 ? 'Latest nightly' : 'Nightly'}
                             </span>
                           )}
                         </h3>
@@ -215,6 +212,9 @@ export default function DownloadsPage() {
               </div>
             )}
           </div>
+
+          {/* GitHub releases with expandable changelogs */}
+          <ReleaseList releases={releases} />
 
           {/* tvOS Downloads */}
           <div id="tvos-builds" className="scroll-mt-24 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">

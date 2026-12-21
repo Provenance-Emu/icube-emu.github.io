@@ -165,115 +165,19 @@ function compareVersions(a: string, b: string): number {
 /**
  * Generate AltStore/SideStore compatible app metadata
  */
-/** Rolling CI IPA published on the iCube GitHub `alpha` prerelease. */
-export const GITHUB_ALPHA_IPA_URL =
-  'https://github.com/Provenance-Emu/iCube/releases/download/alpha/Non-Jailbroken.ipa';
-
-/**
- * deploy.yml downloads the current alpha to public/builds/1.0.0/iOS/iCube.ipa
- * before the site builds, so the real artifact is on disk when the feed is
- * generated. We take the metadata from that copy but serve it from the GitHub
- * release URL: the IPA is ~90 MB and GitHub Pages caps a single file at 100 MB.
- */
-const ALPHA_IPA_RELATIVE_PATH = path.join('1.0.0', 'iOS', 'iCube.ipa');
-
-/**
- * Written next to the IPA by deploy.yml, naming the release the bytes came from.
- *
- * The feed must link the artifact it actually read. Pointing at the rolling
- * `alpha` tag meant every new CI build silently invalidated the deployed feed --
- * the version strings below describe bytes that URL no longer serves, and
- * SideStore refuses to install on exactly that. iCube's CI now also publishes
- * each build under an immutable `alpha-<run number>` tag, and deploy.yml records
- * which one it downloaded here, so a stale feed offers an OLDER alpha instead of
- * a broken one.
- */
-const ALPHA_SOURCE_RELATIVE_PATH = path.join('1.0.0', 'iOS', 'alpha-source.json');
-
-/**
- * Resolve the URL for the bytes on disk. Falls back to the rolling tag only when
- * the sidecar is missing — local dev, or the window before iCube has published
- * its first pinned release — which is the old, drift-prone behaviour and no worse
- * than it was.
- */
-function alphaDownloadURL(buildsDir: string): string {
-  const sourcePath = path.join(buildsDir, ALPHA_SOURCE_RELATIVE_PATH);
-  try {
-    const raw = fs.readFileSync(sourcePath, 'utf8');
-    const parsed = JSON.parse(raw) as { tag?: unknown; downloadURL?: unknown };
-    if (typeof parsed.downloadURL === 'string' && parsed.downloadURL.startsWith('https://')) {
-      return parsed.downloadURL;
-    }
-    console.warn(`[buildParser] ${sourcePath} has no usable downloadURL — using the rolling alpha tag`);
-  } catch {
-    console.warn('[buildParser] no alpha-source.json — using the rolling alpha tag');
-  }
-  return GITHUB_ALPHA_IPA_URL;
+/** Pages verifies the numbered GitHub IPAs before generating this index. */
+export function readNightlies(): BuildVersion[] {
+  const file = path.join(process.cwd(), 'data', 'nightlies.json');
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
 }
 
-/**
- * Build the rolling-alpha entry from the artifact itself.
- *
- * This used to be a hardcoded literal with `version: 'alpha'`, `size: 1` and a
- * buildVersion synthesised from the release timestamp, none of which the IPA
- * carried — so SideStore downloaded 90 MB and then refused to install with
- * "Expected version: 2026.09.19.1023, Found version: 13". There is no correct
- * value to invent here, so when the artifact is absent (local dev, or a failed
- * fetch in CI) we return null and the feed simply has no alpha entry. A missing
- * entry costs a user one download from GitHub; a lying one costs them 90 MB and
- * a dead end.
- */
-function alphaVersion(buildsDir: string): BuildVersion | null {
-  const ipaPath = path.join(buildsDir, ALPHA_IPA_RELATIVE_PATH);
-  if (!fs.existsSync(ipaPath)) {
-    console.warn('[buildParser] no alpha IPA on disk — omitting the alpha entry');
-    return null;
-  }
-
-  const info = readIpaInfo(ipaPath);
-  if (!info) {
-    console.warn('[buildParser] alpha IPA unreadable — omitting the alpha entry');
-    return null;
-  }
-
-  const stats = fs.statSync(ipaPath);
-  return {
-    version: info.version,
-    buildVersion: info.buildVersion,
-    date: stats.mtime.toISOString(),
-    localizedDescription:
-      'Rolling CI alpha from GitHub Releases. Unsigned; replaced on every successful default-branch or develop build.',
-    downloadURL: alphaDownloadURL(buildsDir),
-    size: stats.size,
-    minOSVersion: info.minOSVersion ?? DEFAULT_MIN_OS_VERSION,
-    platform: 'iOS',
-    isBeta: true,
-  };
-}
-
-/**
- * AltStore and SideStore key an app's versions by `version`, so two entries
- * sharing one is the "duplicate version errors" condition that the old
- * "<dir>-beta<n>-<platform>" mangling existed to avoid. Reading the strings off
- * the bundles removes the mangling but not the constraint: the rolling alpha now
- * reports its real 1.0.0, and a stable 1.0.0 dropped into public/builds/ would
- * report the same thing with a different buildVersion.
- *
- * Nothing collides today. Rather than leave that to be discovered in users'
- * stores, drop the later entry and say so — earlier entries win, and the alpha
- * is placed first precisely because it is the build we least want to lose.
- */
+// Both clients use version|buildVersion as the version ID within an app.
 function dedupeVersions(versions: BuildVersion[]): BuildVersion[] {
   const seen = new Set<string>();
   return versions.filter((v) => {
-    if (seen.has(v.version)) {
-      console.warn(
-        `[buildParser] duplicate version "${v.version}" (${v.downloadURL}) — dropping it; ` +
-          `give this build a distinct CFBundleShortVersionString`
-      );
-      return false;
-    }
-    seen.add(v.version);
+    const key = [v.platform, v.version, v.buildVersion].join('|');
+    if (seen.has(key)) return false;
+    seen.add(key);
     return true;
   });
 }
@@ -283,11 +187,7 @@ export function generateAltStoreApp(
   buildsDir: string
 ): AppMetadata {
   const hosted = parseBuilds(buildsDir, baseURL);
-  const alpha = alphaVersion(buildsDir);
-  // The alpha is by definition the newest build, so keep it first explicitly.
-  // compareVersions() splits on '.' and Number()s the parts, which yields NaN
-  // for any prerelease suffix ('1.0.0-beta9-ios'), so it cannot order these.
-  const versions = dedupeVersions(alpha ? [alpha, ...hosted] : hosted);
+  const versions = dedupeVersions([...readNightlies(), ...hosted]);
 
   return {
     name: 'iCube',

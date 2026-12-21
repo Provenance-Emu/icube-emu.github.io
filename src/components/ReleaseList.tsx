@@ -22,7 +22,7 @@ export default function ReleaseList({ releases }: { releases: ReleaseEntry[] }) 
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  {r.kind === 'alpha' ? 'Latest alpha' : r.title}
+                  {r.title}
                   {r.prerelease && (
                     <span className="ml-2 text-sm bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-2 py-1 rounded">
                       Pre-release
