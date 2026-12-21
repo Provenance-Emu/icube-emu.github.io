@@ -4,12 +4,13 @@ import { readFileSync } from 'node:fs';
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const builds = json('data/nightlies.json');
 const page = readFileSync('out/downloads/index.html', 'utf8');
-assert.ok(builds.length > 0 && builds.length <= 30);
+assert.ok(builds.length > 0 && builds.length <= 100);
 for (const [i, build] of builds.entries()) {
   const n = Number(build.buildVersion);
   assert.ok(Number.isSafeInteger(n) && n > 0);
   if (i) assert.ok(n < Number(builds[i - 1].buildVersion), 'Expected newest build first');
-  assert.equal(build.downloadURL, `https://github.com/Provenance-Emu/iCube/releases/download/alpha/Non-Jailbroken-${n}.ipa`);
+  const base = 'https://github.com/Provenance-Emu/iCube/releases/download';
+  assert.ok([`${base}/alpha/Non-Jailbroken-${n}.ipa`, `${base}/alpha-${n}/Non-Jailbroken.ipa`].includes(build.downloadURL));
   assert.ok(page.includes(`href="${build.downloadURL}"`), `Missing download for #${n}`);
 }
 for (const store of ['altstore', 'sidestore']) {

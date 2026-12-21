@@ -8,7 +8,7 @@ on:
   # reaches the feed without waiting for a site commit.
   repository_dispatch:
     types: [companion-release]
-  # Recover missed dispatches by comparing the newest numbered asset with the deployed stamp.
+  # Recover missed dispatches by comparing the nightly archive with the deployed stamp.
   schedule:
     - cron: '*/15 * * * *'
 
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Scheduled runs only. Cheap (two HTTP calls) so it can run every hour.
+  # Scheduled runs only. Check the entire archive, including backfilled snapshots.
   check:
     name: Alpha changed since last deploy?
     if: github.event_name == 'schedule'
@@ -36,8 +36,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -uo pipefail
-          selection=$(bash scripts/latest-alpha-asset.sh) || exit 1
-          read -r latest _ _ <<< "$selection"
+          latest=$(python3 scripts/nightlies.py --stamp) || exit 1
           deployed=$(curl -fsS --max-time 20 "https://icube-emu.com/alpha-stamp.txt?nocache=$(date +%s)" || echo none)
           echo "latest=${latest:-<api failed>}  deployed=${deployed}"
           # An API failure must not trigger a redeploy — nothing to deploy from.
@@ -104,6 +103,12 @@ jobs:
       - name: Externalize and validate homepage scripts
         run: node scripts/externalize-home.mjs out
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-feed
+          path: out/api/altstore.json
+          if-no-files-found: error
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -123,3 +128,24 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  mirror:
+    needs: deploy
+    if: ${{ !cancelled() && needs.deploy.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feeds
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-feed
+      - name: Mirror the deployed source for Provenance
+        run: |
+          git add altstore.json
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Mirror deployed iCube feed"
+            git push origin HEAD:feeds
+          fi
