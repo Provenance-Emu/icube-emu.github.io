@@ -70,7 +70,9 @@ try {
       tag: r.tag_name,
       title: r.name || r.tag_name,
       prerelease: !!r.prerelease,
-      date: ((r.tag_name === 'alpha' && ipa?.updated_at) || r.published_at || r.created_at || '').slice(0, 10),
+      date: ((r.tag_name === 'alpha' && ipa?.updated_at) ||
+        (/^alpha-\d+$/.test(r.tag_name) && r.body?.match(/Original build: (\d{4}-\d{2}-\d{2})T/)?.[1]) ||
+        r.published_at || r.created_at || '').slice(0, 10),
       releaseURL: r.html_url,
       downloadURL: ipa?.browser_download_url,
       size: ipa?.size,

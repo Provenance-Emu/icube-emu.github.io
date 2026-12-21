@@ -4,6 +4,7 @@ import json
 import plistlib
 import re
 import subprocess
+import sys
 import tempfile
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -41,7 +42,7 @@ def metadata(asset):
 
 def entry(asset):
     fields = metadata(asset)
-    number = PATTERN.fullmatch(asset["name"])[1]
+    number = asset["number"]
     if fields["buildVersion"] != number:
         raise ValueError(f"Wrong build number for {asset['name']}")
     return dict(**fields, platform="iOS", isBeta=True, date=asset["updated_at"],
@@ -49,20 +50,56 @@ def entry(asset):
                 localizedDescription=f"iCube nightly #{number} · unsigned iOS build")
 
 
-def select(assets):
-    valid = [a for a in assets if a["state"] == "uploaded" and a["size"] > 0
-             and PATTERN.fullmatch(a["name"])]
-    return sorted(valid, key=lambda a: int(PATTERN.fullmatch(a["name"])[1]), reverse=True)[:30]
+def select(releases):
+    builds = {}
+    for release in releases:
+        if release["draft"]:
+            continue
+        tag = release["tag_name"]
+        snapshot = re.fullmatch(r"alpha-([0-9]+)", tag)
+        for asset in release["assets"]:
+            if asset["state"] != "uploaded" or not asset["size"]:
+                continue
+            numbered = PATTERN.fullmatch(asset["name"])
+            date = asset["updated_at"]
+            if tag == "alpha" and numbered:
+                number = numbered[1]
+            elif snapshot and asset["name"] == "Non-Jailbroken.ipa":
+                number = snapshot[1]
+                original = re.search(r"Original build: ([0-9-]{10}T[0-9:]{8}Z)", release["body"] or "")
+                if original:
+                    date = original[1]
+            else:
+                continue
+            if number in builds:
+                if builds[number]["digest"] != asset["digest"]:
+                    raise ValueError(f"Conflicting IPA checksums for #{number}")
+                if snapshot:
+                    continue  # Keep the existing feed URL while retained on alpha.
+            builds[number] = dict(asset, number=number, updated_at=date)
+    return [builds[n] for n in sorted(builds, key=int, reverse=True)[:100]]
 
 
 if __name__ == "__main__":
-    release = json.loads(subprocess.check_output(
-        ["gh", "api", "repos/Provenance-Emu/iCube/releases/tags/alpha"]))
-    assets = select(release["assets"])
+    pages = json.loads(subprocess.check_output([
+        "gh", "api", "--paginate", "--slurp", "repos/Provenance-Emu/iCube/releases?per_page=100"]))
+    assets = select(r for page in pages for r in page)
     if not assets:
         raise SystemExit("No numbered alpha IPAs")
-    CACHE.mkdir(exist_ok=True)
-    INDEX.parent.mkdir(exist_ok=True)
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        INDEX.write_text(json.dumps(list(pool.map(entry, assets)), indent=2))
-    print(assets[0]["name"])
+    identity = [(a["browser_download_url"], a["digest"], a["updated_at"], a["size"]) for a in assets]
+    if "--stamp" not in sys.argv:
+        CACHE.mkdir(exist_ok=True)
+        INDEX.parent.mkdir(exist_ok=True)
+        versions = []
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            tasks = [pool.submit(entry, a) for a in assets]
+            for asset, task in zip(assets, tasks):
+                try:
+                    versions.append(task.result())
+                except (OSError, ValueError, KeyError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
+                    if not versions:
+                        raise  # Never replace the current build with an older one.
+                    print(f"::warning::Skipping #{asset['number']}: {error}", file=sys.stderr)
+                    identity.append(("missing", asset["number"]))  # Retry on the next schedule.
+        INDEX.write_text(json.dumps(versions, indent=2))
+    print(hashlib.sha256(json.dumps(identity).encode()).hexdigest())
