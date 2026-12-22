@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -35,6 +36,10 @@ def urls(data):
     return sorted(seen)
 
 
+def identity(pages):
+    return hashlib.sha256(json.dumps(pages, sort_keys=True).encode()).hexdigest()
+
+
 def build(root):
     pages = {}
     for url in urls((root / "sitemap.xml").read_bytes()):
@@ -48,7 +53,9 @@ def build(root):
         pages[url] = hashlib.sha256(path.read_bytes()).hexdigest()
     print("Validated", len(pages), "pages")
     (root / (KEY + ".txt")).write_text(KEY + "\n")
+    (root / "indexnow-version.txt").write_text(identity(pages))
     MANIFEST.write_text(json.dumps(pages, sort_keys=True))
+    (root / "indexnow-recovery.json").write_bytes(MANIFEST.read_bytes())
 
 
 def live(name):
@@ -68,7 +75,9 @@ def notify():
         return
     for attempt in range(12):
         try:
-            if live(KEY + ".txt").decode().strip() == KEY and urls(live("sitemap.xml")) == sorted(current):
+            if (live(KEY + ".txt").decode().strip() == KEY
+                    and live("indexnow-version.txt").decode().strip() == identity(current)
+                    and urls(live("sitemap.xml")) == sorted(current)):
                 break
         except (OSError, ValueError, ET.ParseError) as exc:
             print(exc)
@@ -87,10 +96,21 @@ def notify():
     STATE.write_text(json.dumps(current, sort_keys=True))
 
 
+    if os.getenv("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print("sent=true", file=output)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["notify"]:
         notify()
+    elif sys.argv[1:] == ["recover"]:
+        pages = json.loads(live("indexnow-recovery.json"))
+        if (not isinstance(pages, dict) or sorted(pages) != urls(live("sitemap.xml"))
+                or identity(pages) != live("indexnow-version.txt").decode().strip()):
+            raise ValueError("Recovery manifest does not match production")
+        MANIFEST.write_text(json.dumps(pages, sort_keys=True))
     elif len(sys.argv) == 3 and sys.argv[1] == "build":
         build(Path(sys.argv[2]))
     else:
-        sys.exit("usage: indexnow.py build DIRECTORY | notify")
+        sys.exit("usage: indexnow.py build DIRECTORY | notify | recover")

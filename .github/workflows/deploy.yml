@@ -50,7 +50,7 @@ jobs:
     needs: check
     # `check` is skipped on every non-schedule event, and a skipped dependency
     # would skip us too without !cancelled(). On schedule, build only on change.
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.check.outputs.changed == 'true') }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || needs.check.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -72,7 +72,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: .nightly-cache
           key: nightly-plists-v1-${{ github.run_id }}
@@ -160,8 +160,8 @@ jobs:
           fi
 
   indexnow:
-    needs: deploy
-    if: ${{ !cancelled() && needs.deploy.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    needs: [check, deploy]
+    if: ${{ !cancelled() && (needs.deploy.result == 'success' || (github.event_name == 'schedule' && needs.check.outputs.changed == 'false')) && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -172,11 +172,21 @@ jobs:
           persist-credentials: false
           sparse-checkout: .github
       - uses: actions/download-artifact@v4
+        if: needs.deploy.result == 'success'
         with:
           name: indexnow-pages
-      - uses: actions/cache@v4
+      - name: Recover pending notifications from the published build
+        if: needs.deploy.result == 'skipped'
+        run: python3 .github/indexnow.py recover
+      - uses: actions/cache/restore@v4
         with:
           path: .indexnow/state.json
           key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: indexnow-v1-
-      - run: python3 .github/indexnow.py notify
+      - id: notify
+        run: python3 .github/indexnow.py notify
+      - uses: actions/cache/save@v4
+        if: steps.notify.outputs.sent == 'true'
+        with:
+          path: .indexnow/state.json
+          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
