@@ -1,6 +1,6 @@
 import AdmZip from 'adm-zip';
 import bplistParser from 'bplist-parser';
-import plist from 'plist';
+import { parse } from 'plist';
 
 /**
  * The AltStore/SideStore source spec is strict: a version entry's `version` must
@@ -49,7 +49,7 @@ function parseInfoPlist(data: Buffer): InfoPlist | null {
     // not a binary plist — fall through to XML
   }
   try {
-    const parsed = plist.parse(data.toString('utf8'));
+    const parsed = parse(data.toString('utf8'));
     if (parsed && typeof parsed === 'object') return parsed as InfoPlist;
   } catch {
     // unreadable
